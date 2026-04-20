@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Global News Hub</title>
+<meta name="description" content="Real-time trending news updates" /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#0b1220;
+  --card:#111a2e;
+  --accent:#22c55e;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  position:sticky;
+  top:0;
+  background:#0b1220;
+  padding:15px;
+  border-bottom:1px solid #1f2937;
+  z-index:10;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:15px;
+}
+
+.logo{
+  font-weight:700;
+  font-size:20px;
+  color:var(--accent);
+}
+
+.search{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  outline:none;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:20px;
+}
+
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr;}
+}
+
+.card{
+  background:var(--card);
+  border-radius:14px;
+  overflow:hidden;
+  transition:.2s;
+  cursor:pointer;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+}
+
+.card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+}
+
+.card-body{
+  padding:12px;
+}
+
+.card h3{
+  margin:0;
+  font-size:16px;
+}
+
+.card p{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.badge{
+  display:inline-block;
+  background:#1f2937;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:11px;
+  margin-bottom:5px;
+}
+
+/* Gate */
+.gate{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.85);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.gate-box{
+  background:#111a2e;
+  padding:25px;
+  border-radius:12px;
+  text-align:center;
+  width:300px;
+}
+
+.count{
+  font-size:32px;
+  color:var(--accent);
+  margin:10px 0;
+}
+
+.btn{
+  display:inline-block;
+  padding:10px 15px;
+  background:var(--accent);
+  color:#000;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:700;
+  display:none;
+}
+</style></head><body><header>
+  <div class="container">
+    <div class="logo">🌍 Global News Hub</div>
+    <input class="search" id="search" placeholder="Search trending news..." />
+  </div>
+</header><div class="container">
+  <div class="grid" id="newsGrid"></div>
+</div><div class="gate" id="gate">
+  <div class="gate-box">
+    <h3>Loading article...</h3>
+    <div class="count" id="count">5</div>
+    <a id="goBtn" class="btn" target="_blank">Continue</a>
+  </div>
+</div><script>
+
+const news = [
+  {
+    title:"Breaking: Major global update reported",
+    desc:"Latest developments are emerging worldwide",
+    img:"https://picsum.photos/600/400",
+    url:"YOUR_EXE_LINK"
+  },
+  {
+    title:"Tech world shaking announcement",
+    desc:"Industry leaders react to new changes",
+    img:"https://picsum.photos/601/400",
+    url:"YOUR_EXE_LINK"
+  },
+  {
+    title:"Markets reacting to new events",
+    desc:"Investors are watching closely",
+    img:"https://picsum.photos/602/400",
+    url:"YOUR_EXE_LINK"
+  }
+];
+
+const grid = document.getElementById('newsGrid');
+const gate = document.getElementById('gate');
+const countEl = document.getElementById('count');
+const goBtn = document.getElementById('goBtn');
+
+function render(list){
+  grid.innerHTML="";
+  list.forEach(n=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`
+      <img src="${n.img}" />
+      <div class="card-body">
+        <div class="badge">Trending</div>
+        <h3>${n.title}</h3>
+        <p>${n.desc}</p>
+      </div>
+    `;
+    div.onclick=()=>openGate(n.url);
+    grid.appendChild(div);
+  });
+}
+
+function openGate(url){
+  gate.style.display='flex';
+  let c=5;
+  countEl.innerText=c;
+  goBtn.style.display='none';
+
+  let t=setInterval(()=>{
+    c--;
+    countEl.innerText=c;
+    if(c<=0){
+      clearInterval(t);
+      goBtn.style.display='inline-block';
+      goBtn.href=url;
+    }
+  },1000);
+}
+
+document.getElementById('search').addEventListener('input',e=>{
+  const val=e.target.value.toLowerCase();
+  const filtered=news.filter(n=>n.title.toLowerCase().includes(val));
+  render(filtered);
+});
+
+render(news);
+
+</script></body>
+</html>
